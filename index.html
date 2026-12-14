@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07070e">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' blob: data:; frame-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; font-src data:; worker-src blob:; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' blob: data: https://huggingface.co https://*.cdn.hf.co; frame-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; font-src data:; worker-src blob:; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:,">
 <title>Bühnenvorschau</title>
 <style>
@@ -145,7 +145,7 @@ function reveal(yes){
 }
 toggle.addEventListener('click',()=>{reveal(field.type==='password');field.focus()});
 field.oninput=()=>{msg.textContent='';field.parentElement.classList.remove('wrong');field.removeAttribute('aria-invalid')};
-const spec={"salt":"iCTQviQjmiVfueb1W7M79Z6CgiVZ2YMW","rounds":1000000,"core":"dcbaf8a6fa584f82cab38305.bin","parts":["3bc26cdb191bef46ca8e4387.bin","215636573fe605f222a9bc9d.bin"]};
+const spec={"salt":"iCTQviQjmiVfueb1W7M79Z6CgiVZ2YMW","rounds":1000000,"core":"e45b26d72e1c1af1965dfc5e.bin","parts":["3bc26cdb191bef46ca8e4387.bin","215636573fe605f222a9bc9d.bin"]};
 let content;
 const getFile=async(path)=>{
  const res=await fetch('./'+path,{credentials:'omit',referrerPolicy:'no-referrer'});
