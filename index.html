@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' blob: data:; frame-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; font-src data:; worker-src blob:; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>Bühnenvorschau</title>
+<style>
+*{box-sizing:border-box}html{background:#07070e;color:#f6f5ff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;overflow-x:hidden;background:radial-gradient(ellipse 52% 62% at 50% 35%,#141335cc,transparent),radial-gradient(ellipse 50% 40% at 79% 4%,#310e4d35,transparent),#07070e}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+main{width:min(380px,calc(100% - 44px));margin:28px auto;text-align:center;padding:0 0 12px}
+#emblem{position:relative;height:clamp(128px,25vh,214px);margin-bottom:20px}
+h1{font-size:clamp(31px,4vw,39px);line-height:1.15;letter-spacing:-.043em;font-weight:600;margin:0 0 13px}
+p{line-height:1.5;color:#b1afc5;font-size:15px;margin:0 0 32px}
+form{text-align:left}
+label{font-size:14px;display:block;font-weight:500;line-height:1;margin:0 0 11px;color:#eeecf9}
+.row{height:55px;display:flex;align-items:center;padding:0 6px 0 16px;gap:12px;background:#14141f;border:1px solid #3c394f;border-radius:13px;transition:border-color .15s,box-shadow .15s}
+.row:focus-within{border-color:#b997ff;box-shadow:0 0 0 3px #a784fc1f}
+.row.wrong{border-color:#ff93a3}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.row>svg{color:#aaa7c0}
+input,button{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .16s,opacity .16s}
+button:focus-visible{outline:2px solid #c8afff;outline-offset:3px}
+input{width:0;flex:1;align-self:stretch;outline:0;letter-spacing:.01em;font-size:16px;min-width:0}
+input[type=password]{letter-spacing:.14em}
+input::placeholder{letter-spacing:normal;color:#868498;font-size:15px}
+input::-ms-reveal{display:none}
+#reveal{color:#b4b1c8;width:40px;height:40px;border-radius:9px}
+#reveal:hover{background:#ffffff0b;color:white}
+#enter{width:100%;padding:0 16px;height:54px;background:#c4a6ff;border-radius:13px;gap:11px;color:#180e2f;font-size:16px;font-weight:600;margin-top:16px;box-shadow:0 8px 29px #9661ff14}
+#enter:hover{background:#d4beff}
+#enter:active{transform:translateY(1px)}
+#enter:disabled{opacity:.68;cursor:progress}
+#enter svg{stroke-width:2}
+#message{font-size:14px;color:#fdb0be;text-align:center;min-height:38px;line-height:1.4;margin-top:13px}
+#message.busy{color:#b3b0d1}
+[hidden]{display:none!important}
+@media(max-height:590px){main{margin:18px auto 0}#emblem{height:88px;margin-bottom:12px}p{margin-bottom:23px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<div id="emblem"></div>
+<h1>Bühnenvorschau</h1>
+<p>Gib das Passwort ein, um die Demo zu öffnen.</p>
+<form id="gate">
+<label for="pass">Passwort</label>
+<div class="row">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="3"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5M12 15v2"/></svg>
+<input id="pass" required autocomplete="off" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="256" placeholder="Passwort eingeben" aria-describedby="message">
+<button type="button" id="reveal" aria-label="Passwort anzeigen" title="Passwort anzeigen" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.15"/><path id="slash" style="display:none" d="M3 3l18 18"/></svg></button>
+</div>
+<button id="enter" type="submit"><span>Demo öffnen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<div id="message" role="status" aria-live="polite"></div>
+</form>
+<noscript>Bitte aktiviere JavaScript in deinem Browser.</noscript>
+</main>
+<script>
+(()=>{
+'use strict';
+const byId=id=>document.getElementById(id);
+const cv=byId('sky'),p=cv.getContext('2d'),emblem=byId('emblem'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let w,h,x,y,r,s,raf,last=-1,ready=false;
+const {sin,cos,PI}=Math,tau=PI*2;
+function layout(){
+ let b=emblem.getBoundingClientRect();
+ w=document.body.clientWidth;h=document.body.offsetHeight;s=Math.min(2,window.devicePixelRatio||1);
+ cv.width=Math.round(w*s);cv.height=Math.round(h*s);x=w*.5;y=b.top+scrollY+b.height*.5;r=b.height*.40;
+ p.setTransform(s,0,0,s,0,0);
+ if(reduced.matches)art(0)
+}
+function glow(x,y,r,c,a=1){
+ const g=p.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,c);g.addColorStop(1,'transparent');
+ p.globalAlpha=a;p.fillStyle=g;p.fillRect(x-r,y-r,r*2,r*2)
+}
+function art(t){
+ p.clearRect(0,0,w,h);p.save();p.globalCompositeOperation='lighter';
+ glow(x-37,y,250,'#2d4bcc',.26);glow(x+54,y,280,'#9229dc',.25);
+ const gradient=p.createLinearGradient(0,y,w,y);
+ for(let [at,c] of [[0,'#26295d'],[.25,'#3555b9'],[.42,'#57dcff'],[.53,'#796aff'],[.69,'#ab44e3'],[1,'#482447']])gradient.addColorStop(at,c);
+ p.strokeStyle=gradient;p.lineWidth=.85;
+ for(let j=0;j<40;j++){
+   const k=j/39-.5;p.globalAlpha=.07+.17*(k+.5)**3;p.beginPath();
+   for(let q=0;q<244;q++){
+     let u=q/243,z=u*2-1;
+     const a=sin(z*6.8+1.12*t+k*2.8)*.26+sin(z*12.6-.61*t-1.6*k)*.24+cos(z*2.4+t)*.36*k;
+     const v=y+z*r*.04+Math.min(w/8,154)*(a+k*.44)*(.4+.6*Math.min(1,Math.abs(z)*3));
+     p.lineTo(u*w,v)
+   }
+   p.stroke()
+ }
+ p.translate(x,y);p.scale(r,r);
+ for(let i=0;i<165;i++){
+   let f=i*78.24+t*.08,a=1.13+(i*3.415%1)**1.9*4.2;
+   p.fillStyle=i%3?'#8a8cff':'#ffb2ed';p.globalAlpha=(.28+.23*sin(23*i+t))/Math.sqrt(a);
+   p.beginPath();p.arc(a*cos(f),a*sin(f)*.72,.005+.01*(i*1.73%1),0,tau);p.fill()
+ }
+ p.globalCompositeOperation='source-over';p.globalAlpha=.87;p.fillStyle='#0a0a26';
+ p.beginPath();p.arc(0,0,.91,0,tau);p.fill();p.globalCompositeOperation='lighter';
+ for(let j=0;j<3;j++){
+   let l=p.createLinearGradient(-.83,-.47,.84,.52);
+   l.addColorStop(0,'#24d9ff');l.addColorStop(.24,'#4164ff');l.addColorStop(.6,'#8251ff');l.addColorStop(.9,'#ff62e1');l.addColorStop(1,'#853bff');
+   p.strokeStyle=l;p.lineWidth=.009;
+   let a=j*1.21+.34*t;
+   for(let i=0;i<=26;i++){
+     let b=(i/26-.5)*1.8;
+     p.globalAlpha=.15+.17*Math.abs(b);p.beginPath();
+     for(let q=0;q<=110;q++){
+       let u=tau*q/110,lat=b+.19*sin(3*u+1.5*b+t+j)+.08*cos(4*u-2.2*b-t);
+       let d=.918+.072*sin(3*u+4*b+j-t)+.048*sin(5*u-b+t*.7);
+       let xx=d*cos(lat)*cos(u),yy=d*(sin(lat)*.73+cos(lat)*sin(u)*.684);
+       p.lineTo(xx*cos(a)-yy*sin(a),xx*sin(a)+yy*cos(a))
+     }
+     p.closePath();p.stroke()
+   }
+ }
+ for(let j=0;j<3;j++){
+   let a=t*.3+j*2.094-.93;
+   const px=.9*cos(a),py=.9*sin(a);
+   glow(px,py,.45,j===1?'#de44ff':'#379cff',.75);glow(px,py,.12,'#ceeaff',.9)
+ }
+ p.restore()
+}
+function draw(ms){
+ if(ready||reduced.matches)return;
+ if(ms-last>40){art(ms*.00057);last=ms}
+ raf=requestAnimationFrame(draw)
+}
+layout();addEventListener('resize',layout);raf=requestAnimationFrame(draw);
+const form=byId('gate'),field=byId('pass'),btn=byId('enter'),msg=byId('message'),toggle=byId('reveal');
+function reveal(yes){
+ field.type=yes?'text':'password';
+ toggle.title=yes?'Passwort ausblenden':'Passwort anzeigen';
+ toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-pressed',String(yes));byId('slash').style.display=yes?'block':'none';
+}
+toggle.addEventListener('click',()=>{reveal(field.type==='password');field.focus()});
+field.oninput=()=>{msg.textContent='';field.parentElement.classList.remove('wrong');field.removeAttribute('aria-invalid')};
+const spec={"salt":"iCTQviQjmiVfueb1W7M79Z6CgiVZ2YMW","rounds":1000000,"core":"ac9cdbe2c8686459846f9079.bin","parts":["3bc26cdb191bef46ca8e4387.bin","215636573fe605f222a9bc9d.bin"]};
+let content;
+const getFile=async(path)=>{
+ const res=await fetch('./'+path,{credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error('load');
+ const bytes=new Uint8Array(await res.arrayBuffer());
+ if(bytes.length<30)throw Error('load');
+ return bytes;
+};
+async function unlock(key,bytes,id){
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:new TextEncoder().encode(id)},key,bytes.subarray(12));
+}
+form.onsubmit=async ev=>{
+ ev.preventDefault();if(btn.disabled)return;
+ if(!window.crypto?.subtle){msg.textContent='Bitte öffne die Vorschau über HTTPS in einem aktuellen Browser.';return}
+ const pw=field.value.trim();
+ if(!pw){field.focus();return}
+ reveal(false);btn.disabled=true;field.readOnly=true;
+ msg.className='busy';msg.textContent='Vorschau wird entschlüsselt …';btn.children[0].textContent='Einen Moment';
+ try{
+   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+   const [key,bytes]=await Promise.all([
+     crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(atob(spec.salt),c=>c.charCodeAt(0)),iterations:spec.rounds},material,{name:'AES-GCM',length:256},false,['decrypt']),
+     content?Promise.resolve(content):getFile(spec.core)
+   ]);
+   content=bytes;
+   const markup=new TextDecoder('utf-8',{fatal:true}).decode(await unlock(key,bytes,'core'));
+   if(!markup.startsWith('<!doctype html>'))throw Error('format');
+   field.value='';content=null;
+   const fetchVoice=async(name,mime)=>{
+     const n=name==='vosk.js'?1:name==='de-0.15.tar.gz'?2:0;
+     if(!n)throw Error('unknown');
+     const data=await getFile(spec.parts[n-1]);
+     const raw=await unlock(key,data,'part-'+n);
+     return URL.createObjectURL(new Blob([raw],{type:mime}))
+   };
+   ready=true;cancelAnimationFrame(raf);removeEventListener('resize',layout);
+   document.open();window.loadVoiceAsset=fetchVoice;document.write(markup);document.close()
+ }catch(err){
+   msg.className='';msg.textContent=err.name==='OperationError'?'Das Passwort stimmt nicht. Bitte versuche es erneut.':'Laden fehlgeschlagen. Prüfe bitte die Verbindung und versuche es erneut.';
+   field.readOnly=false;btn.disabled=false;btn.children[0].textContent='Demo öffnen';
+   field.setAttribute('aria-invalid','true');field.parentElement.classList.add('wrong');field.focus();field.select()
+ }
+};
+})();
+</script>
+</body></html>
