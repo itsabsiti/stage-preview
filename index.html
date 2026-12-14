@@ -145,7 +145,7 @@ function reveal(yes){
 }
 toggle.addEventListener('click',()=>{reveal(field.type==='password');field.focus()});
 field.oninput=()=>{msg.textContent='';field.parentElement.classList.remove('wrong');field.removeAttribute('aria-invalid')};
-const spec={"salt":"iCTQviQjmiVfueb1W7M79Z6CgiVZ2YMW","rounds":1000000,"core":"4591a830b8e92ebaf93d87b3.bin","parts":["3bc26cdb191bef46ca8e4387.bin","215636573fe605f222a9bc9d.bin"]};
+const spec={"salt":"iCTQviQjmiVfueb1W7M79Z6CgiVZ2YMW","rounds":1000000,"core":"dcbaf8a6fa584f82cab38305.bin","parts":["3bc26cdb191bef46ca8e4387.bin","215636573fe605f222a9bc9d.bin"]};
 let content;
 const getFile=async(path)=>{
  const res=await fetch('./'+path,{credentials:'omit',referrerPolicy:'no-referrer'});
