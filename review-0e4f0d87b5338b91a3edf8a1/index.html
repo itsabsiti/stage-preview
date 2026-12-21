@@ -13,7 +13,7 @@ form.onsubmit=async e=>{
  e.preventDefault();button.disabled=true;
  try{
  msg.textContent='Loading encrypted files…';
- if(!raw){const r=await fetch('./files.bin',{credentials:'omit'});if(!r.ok)throw Error('fetch');raw=new Uint8Array(await r.arrayBuffer())}
+ if(!raw){const r=await fetch('./files.bin?v=2',{credentials:'omit'});if(!r.ok)throw Error('fetch');raw=new Uint8Array(await r.arrayBuffer())}
  msg.textContent='Opening review…';
  const buf=await decrypt(input.value.trim(),raw);
  input.value='';const size=new DataView(buf.buffer).getUint32(0);
